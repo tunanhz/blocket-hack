@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blooket Answer Revealer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 360px;
+      min-height: 500px;
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      color: #fff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    .header {
+      padding: 20px 20px 16px;
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, rgba(72,219,251,0.3), transparent);
+      border-radius: 50%;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .logo {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .title-group h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      background: linear-gradient(135deg, #48dbfb, #1dd1a1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 1px;
+    }
+
+    /* STATUS */
+    .status-bar {
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffd32a;
+      box-shadow: 0 0 8px #ffd32a;
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.active {
+      background: #1dd1a1;
+      box-shadow: 0 0 8px #1dd1a1;
+    }
+
+    .status-dot.error {
+      background: #ff6b6b;
+      box-shadow: 0 0 8px #ff6b6b;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.8); }
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* MAIN CONTENT */
+    .content {
+      padding: 16px;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 32px 20px;
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .empty-desc {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.6;
+    }
+
+    /* STEPS */
+    .steps {
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .steps-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 10px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .step:last-child {
+      border-bottom: none;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #48dbfb, #0abde3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.4;
+    }
+
+    /* ANSWERS LIST */
+    .answers-section {
+      display: none;
+    }
+
+    .answers-section.visible {
+      display: block;
+    }
+
+    .current-q-card {
+      background: linear-gradient(135deg, rgba(72,219,251,0.12), rgba(29,209,161,0.12));
+      border: 1px solid rgba(72,219,251,0.25);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .current-q-card::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 60px;
+      height: 60px;
+      background: radial-gradient(circle, rgba(72,219,251,0.2), transparent);
+    }
+
+    .card-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #48dbfb;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .current-question-text {
+      font-size: 13px;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 10px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .answer-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .answer-chip {
+      background: linear-gradient(135deg, #1dd1a1, #10ac84);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(29,209,161,0.35);
+    }
+
+    /* Questions list */
+    .all-questions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .count-badge {
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.6);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+
+    .questions-container {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 260px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.15) transparent;
+      padding-right: 2px;
+    }
+
+    .questions-container::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .questions-container::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+    }
+
+    .q-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      cursor: default;
+      transition: background 0.15s;
+    }
+
+    .q-row:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .q-row.highlight {
+      background: rgba(72,219,251,0.1);
+      border-color: rgba(72,219,251,0.2);
+    }
+
+    .q-index {
+      min-width: 20px;
+      height: 20px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.5);
+      flex-shrink: 0;
+    }
+
+    .q-row.highlight .q-index {
+      background: linear-gradient(135deg, #48dbfb, #0abde3);
+      color: #fff;
+    }
+
+    .q-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .q-question-text {
+      font-size: 11px;
+      color: rgba(255,255,255,0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .q-correct {
+      font-size: 11px;
+      color: #1dd1a1;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* BUTTONS */
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #48dbfb, #0abde3);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(72,219,251,0.4);
+    }
+
+    .btn-danger {
+      background: rgba(255,107,107,0.15);
+      color: #ff6b6b;
+      border: 1px solid rgba(255,107,107,0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255,107,107,0.25);
+    }
+
+    /* FOOTER */
+    .footer {
+      padding: 10px 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+      font-size: 10px;
+      color: rgba(255,255,255,0.25);
+    }
+
+    .footer a {
+      color: rgba(72,219,251,0.5);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <span class="logo">🎯</span>
+      <div class="title-group">
+        <h1>Blooket Answers</h1>
+        <p>Hiển thị đáp án game Blooket</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <div class="status-dot" id="statusDot"></div>
+    <span class="status-text" id="statusText">Đang chờ trang Blooket...</span>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Empty state -->
+    <div class="empty-state" id="emptyState">
+      <span class="empty-icon">🔍</span>
+      <div class="empty-title">Chưa tìm thấy câu hỏi</div>
+      <div class="empty-desc">
+        Hãy vào <strong>blooket.com</strong> và tham gia một game.<br>
+        Extension sẽ tự động phát hiện câu hỏi!
+      </div>
+
+      <div class="steps">
+        <div class="steps-title">Cách sử dụng</div>
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">Truy cập <strong>blooket.com</strong> và đăng nhập</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">Tham gia game bằng Game ID</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">Extension tự động bắt câu hỏi & đáp án</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-text">Xem đáp án trực tiếp trên màn hình game</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Answers section -->
+    <div class="answers-section" id="answersSection">
+      <!-- Current question -->
+      <div class="current-q-card" id="currentQCard">
+        <div class="card-label">🔥 Câu hiện tại</div>
+        <div class="current-question-text" id="currentQuestion">...</div>
+        <div class="answer-chips" id="currentAnswers"></div>
+      </div>
+
+      <!-- All questions -->
+      <div class="all-questions-header">
+        <div class="section-title">📋 Tất cả câu hỏi</div>
+        <div class="count-badge" id="questionCount">0 câu</div>
+      </div>
+
+      <div class="questions-container" id="questionsList"></div>
+
+      <!-- Buttons -->
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btnRefresh">
+          🔄 Làm mới
+        </button>
+        <button class="btn btn-danger" id="btnClear">
+          🗑️ Xóa
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Chỉ dành cho mục đích học tập &bull; Blooket Answer Revealer v1.0
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
